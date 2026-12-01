@@ -1,19 +1,19 @@
 /*
-* -------------------------------------------------------------------------
-*  This file is part of the Vision SDK project.
-* Copyright (c) 2025 Huawei Technologies Co.,Ltd.
-*
-* Vision SDK is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*
-*           http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-* See the Mulan PSL v2 for more details.
-* -------------------------------------------------------------------------
+ * -------------------------------------------------------------------------
+ *  This file is part of the Vision SDK project.
+ * Copyright (c) 2025 Huawei Technologies Co.,Ltd.
+ *
+ * Vision SDK is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *
+ *           http://license.coscl.org.cn/MulanPSL2
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ * -------------------------------------------------------------------------
  * Description: Rotate operator kernel file.
  * Author: MindX SDK
  * Create: 2024
@@ -24,21 +24,26 @@
 using namespace AscendC;
 
 namespace {
-    constexpr size_t UB_SIZE_BYTE = 248 * 1024;
-    constexpr uint32_t ROTATE_ANGLE_90 = 90;
-    constexpr uint32_t ROTATE_ANGLE_180 = 180;
-    constexpr uint32_t ROTATE_ANGLE_270 = 270;
-    constexpr size_t BLOCK_ALIGN = 32;
-    constexpr uint32_t SLICEINFO_DIMENSION = 2;
-}
+constexpr size_t UB_SIZE_BYTE = 248 * 1024;
+constexpr uint32_t ROTATE_ANGLE_90 = 90;
+constexpr uint32_t ROTATE_ANGLE_180 = 180;
+constexpr uint32_t ROTATE_ANGLE_270 = 270;
+constexpr size_t BLOCK_ALIGN = 32;
+constexpr uint32_t SLICEINFO_DIMENSION = 2;
+}  // namespace
 
 template <typename T>
 class KernelRotate {
 public:
     __aicore__ inline KernelRotate(uint32_t height, uint32_t width, uint32_t offsetHeight, uint32_t offsetWidth,
-        uint32_t angle) : height_(height), width_(width), offsetHeight_(offsetHeight), offsetWidth_(offsetWidth),
-        angle_(angle)
-    {}
+                                   uint32_t angle)
+        : height_(height),
+          width_(width),
+          offsetHeight_(offsetHeight),
+          offsetWidth_(offsetWidth),
+          angle_(angle)
+    {
+    }
 
     __aicore__ void SetDstDataCopyParam()
     {
@@ -61,13 +66,13 @@ public:
         }
     }
 
-    __aicore__ void SetSliceInfoParam(SliceInfo &sliceInfo, const SliceInfo &sliceInfoIn)
+    __aicore__ void SetSliceInfoParam(SliceInfo& sliceInfo, const SliceInfo& sliceInfoIn)
     {
-            sliceInfo.startIndex = sliceInfoIn.startIndex;
-            sliceInfo.endIndex = sliceInfoIn.endIndex;
-            sliceInfo.stride = sliceInfoIn.stride;
-            sliceInfo.burstLen = sliceInfoIn.burstLen;
-            sliceInfo.shapeValue = sliceInfoIn.shapeValue;
+        sliceInfo.startIndex = sliceInfoIn.startIndex;
+        sliceInfo.endIndex = sliceInfoIn.endIndex;
+        sliceInfo.stride = sliceInfoIn.stride;
+        sliceInfo.burstLen = sliceInfoIn.burstLen;
+        sliceInfo.shapeValue = sliceInfoIn.shapeValue;
     }
 
     __aicore__ void SetDataCopyParams()
@@ -78,7 +83,7 @@ public:
                                        {0, offsetHeight_ - 1, 0, 1, offsetHeight_}};
         SliceInfo xDstSliceInfoIn[] = {{0, offsetWidth_ - 1, 0, xBurstLen, offsetWidth_},
                                        {0, offsetHeight_ - 1, 0, 1, offsetHeight_}};
-        
+
         SetDstDataCopyParam();
 
         SliceInfo zSrcSliceInfoIn[] = {{0, zEndIdxOfDimOne_, 0, zBurstLen_, zSrcShapeValueOfDimOne_},
@@ -98,7 +103,7 @@ public:
     {
         uint32_t blockIdx = GetBlockIdx();
         uint32_t blockNum = GetBlockNum();
-        
+
         pipe.InitBuffer(inQueueX_, 1, offsetWidth_ * offsetHeight_ * sizeof(T));
         pipe.InitBuffer(inQueueY_, 1, offsetWidth_ * offsetHeight_ * sizeof(uint32_t));
         pipe.InitBuffer(outQueueZ_, 1, offsetWidth_ * offsetHeight_ * sizeof(T));
@@ -109,14 +114,10 @@ public:
 
         SetDataCopyParams();
 
-        if (needBlockNum == 1) {    // total data just need one core
+        if (needBlockNum == 1) {  // total data just need one core
             blockIdx = 0;
         }
         blockNum = needBlockNum;
-
-        if (GetBlockIdx() + 1 > blockNum) {
-            isCalc_ = false;
-        }
 
         widthLoops_ = (width_ + offsetWidth_ - 1) / offsetWidth_;
         heightLoops_ = (height_ + offsetHeight_ - 1) / offsetHeight_;
@@ -125,6 +126,17 @@ public:
         heightTail_ = height_ % offsetHeight_;
 
         uint32_t totalLoops = widthLoops_ * heightLoops_;
+        if (totalLoops == 0) {
+            isCalc_ = false;
+            return;
+        }
+        if (totalLoops < blockNum) {  // more cores than tiles: redundant cores do nothing
+            blockNum = totalLoops;
+        }
+        if (GetBlockIdx() + 1 > blockNum) {
+            isCalc_ = false;
+        }
+
         uint32_t perCoreLoops = totalLoops / blockNum;
 
         uint32_t beginLoops = blockIdx * perCoreLoops;
@@ -142,7 +154,7 @@ public:
 
     __aicore__ void SetTailIdx(uint32_t row, uint32_t col)
     {
-        if (row != heightLoops_ - 1 && col == widthLoops_ - 1 && widthTail_ != 0) { // width tail
+        if (row != heightLoops_ - 1 && col == widthLoops_ - 1 && widthTail_ != 0) {  // width tail
             srcGmIdx_ = row * offsetHeight_ * width_ + width_ - offsetWidth_;
             if (angle_ == ROTATE_ANGLE_90) {
                 dstGmIdx_ = (width_ - offsetWidth_) * height_ + (height_ - (row + 1) * offsetHeight_);
@@ -151,7 +163,7 @@ public:
             } else if (angle_ == ROTATE_ANGLE_270) {
                 dstGmIdx_ = row * offsetHeight_;
             }
-        } else if (row == heightLoops_ - 1 && col != widthLoops_ - 1 && heightTail_ != 0) { // height tail
+        } else if (row == heightLoops_ - 1 && col != widthLoops_ - 1 && heightTail_ != 0) {  // height tail
             srcGmIdx_ = (height_ - offsetHeight_) * width_ + col * offsetWidth_;
             if (angle_ == ROTATE_ANGLE_90) {
                 dstGmIdx_ = col * offsetWidth_ * height_;
@@ -179,8 +191,8 @@ public:
         if (angle_ == ROTATE_ANGLE_90) {
             dstGmIdx_ = col * offsetWidth_ * height_ + (height_ - (row + 1) * offsetHeight_);
         } else if (angle_ == ROTATE_ANGLE_180) {
-            dstGmIdx_ = (height_ - row * offsetHeight_ - offsetHeight_) * width_ +
-                        (width_ - col * offsetWidth_ - offsetWidth_);
+            dstGmIdx_ =
+                (height_ - row * offsetHeight_ - offsetHeight_) * width_ + (width_ - col * offsetWidth_ - offsetWidth_);
         } else if (angle_ == ROTATE_ANGLE_270) {
             dstGmIdx_ = (width_ - col * offsetWidth_ - offsetWidth_) * height_ + row * offsetHeight_;
         }
@@ -188,10 +200,10 @@ public:
         SetTailIdx(row, col);
     }
 
-    __aicore__ void CalcLoops(uint32_t row, uint32_t col, LocalTensor<uint32_t> &offsetLocal)
+    __aicore__ void CalcLoops(uint32_t row, uint32_t col, LocalTensor<uint32_t>& offsetLocal)
     {
         SetIdx(row, col);
-        
+
         auto srcLocal = inQueueX_.AllocTensor<T>();
         DataCopy(srcLocal, xGm_[srcGmIdx_], xDstSliceInfo_, xSrcSliceInfo_, dimValue_);
         inQueueX_.EnQue(srcLocal);
@@ -236,7 +248,7 @@ public:
         if (!isCalc_) {
             return;
         }
-        
+
         auto offsetLocal = inQueueY_.AllocTensor<uint32_t>();
         DataCopy(offsetLocal, yGm_[0], offsetWidth_ * offsetHeight_);
         inQueueY_.EnQue<uint32_t>(offsetLocal);
