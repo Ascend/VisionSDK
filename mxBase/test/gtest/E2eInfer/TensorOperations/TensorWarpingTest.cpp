@@ -46,6 +46,8 @@ namespace {
     const std::vector<uint32_t> SHAPE4 = {0x1, 0x2, 0x3, 0x1};
     const std::vector<uint32_t> SHAPE5 = {0x1, 0x2, 0x3, 0x1, 0x1};
     const std::vector<uint32_t> SHAPE6 = {0x512, 0x200, 0x3};
+    // {128, 1300}: tile is 128x192, real tile num 1x7=7 < BLOCK_NUM(8), perCoreLoops underflows before the fix
+    const std::vector<uint32_t> SHAPE_ROTATE_TILE_NUM_LT_BLOCK_NUM = {128, 1300, 3};
     const std::vector<uint32_t> SHAPE_SINGLE = {0x1, 0x2, 0x1};
     const std::vector<std::vector<float>> DETERMINANT_ZERO_MATRIX = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
     const std::vector<std::vector<float>> CHANGE_NOTHING_MATRIX = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
@@ -2384,6 +2386,29 @@ TEST_F(TensorWarpingTest,
         APP_ERROR ret = Rotate(tensor1, tensor2, MxBase::RotateAngle::ROTATE_90);
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
         stream.DestroyAscendStream();
+    }
+}
+
+TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Tile_Num_Less_Than_Block_Num)
+{
+    if (DeviceManager::IsAscend310P()) {
+        Tensor tensor1(SHAPE_ROTATE_TILE_NUM_LT_BLOCK_NUM, TensorDType::UINT8);
+        Tensor::TensorMalloc(tensor1);
+        tensor1.ToDevice(0);
+        Tensor tensor2;
+        APP_ERROR ret = Rotate(tensor1, tensor2, MxBase::RotateAngle::ROTATE_90);
+        EXPECT_EQ(ret, APP_ERR_OK);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(tensor2.GetShape(), std::vector<uint32_t>{1300, 128, 3}), true);
+
+        Tensor tensor3;
+        ret = Rotate(tensor1, tensor3, MxBase::RotateAngle::ROTATE_180);
+        EXPECT_EQ(ret, APP_ERR_OK);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(tensor3.GetShape(), std::vector<uint32_t>{128, 1300, 3}), true);
+
+        Tensor tensor4;
+        ret = Rotate(tensor1, tensor4, MxBase::RotateAngle::ROTATE_270);
+        EXPECT_EQ(ret, APP_ERR_OK);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(tensor4.GetShape(), std::vector<uint32_t>{1300, 128, 3}), true);
     }
 }
 

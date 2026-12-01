@@ -114,10 +114,6 @@ public:
         }
         blockNum = needBlockNum;
 
-        if (GetBlockIdx() + 1 > blockNum) {
-            isCalc_ = false;
-        }
-
         widthLoops_ = (width_ + offsetWidth_ - 1) / offsetWidth_;
         heightLoops_ = (height_ + offsetHeight_ - 1) / offsetHeight_;
 
@@ -125,6 +121,17 @@ public:
         heightTail_ = height_ % offsetHeight_;
 
         uint32_t totalLoops = widthLoops_ * heightLoops_;
+        if (totalLoops == 0) {
+            isCalc_ = false;
+            return;
+        }
+        if (totalLoops < blockNum) {    // more cores than tiles: redundant cores do nothing
+            blockNum = totalLoops;
+        }
+        if (GetBlockIdx() + 1 > blockNum) {
+            isCalc_ = false;
+        }
+
         uint32_t perCoreLoops = totalLoops / blockNum;
 
         uint32_t beginLoops = blockIdx * perCoreLoops;
