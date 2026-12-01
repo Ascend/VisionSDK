@@ -1,19 +1,19 @@
 /*
-* -------------------------------------------------------------------------
-*  This file is part of the Vision SDK project.
-* Copyright (c) 2025 Huawei Technologies Co.,Ltd.
-*
-* Vision SDK is licensed under Mulan PSL v2.
-* You can use this software according to the terms and conditions of the Mulan PSL v2.
-* You may obtain a copy of Mulan PSL v2 at:
-*
-*           http://license.coscl.org.cn/MulanPSL2
-*
-* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
-* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
-* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-* See the Mulan PSL v2 for more details.
-* -------------------------------------------------------------------------
+ * -------------------------------------------------------------------------
+ *  This file is part of the Vision SDK project.
+ * Copyright (c) 2025 Huawei Technologies Co.,Ltd.
+ *
+ * Vision SDK is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *
+ *           http://license.coscl.org.cn/MulanPSL2
+ *
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ * -------------------------------------------------------------------------
  * Description: Gtest unit cases.
  * Author: MindX SDK
  * Create: 2022
@@ -21,73 +21,79 @@
  */
 
 #include <gtest/gtest.h>
+
 #include <mockcpp/mockcpp.hpp>
 #include <vector>
-#include "acl/dvpp/hi_dvpp.h"
-#include "ResourceManager/HAL/AclApi.h"
-#include "ResourceManager/DvppPool/DvppPool.h"
-#include "MxBase/E2eInfer/TensorOperation/TensorWarping.h"
-#include "MxBase/E2eInfer/TensorOperation/TensorFramework/CommonUtils.h"
-#include "MxBase/MxBase.h"
+
 #include "MxBase/DeviceManager/DeviceManager.h"
 #include "MxBase/E2eInfer/Tensor/CallBack.h"
+#include "MxBase/E2eInfer/TensorOperation/TensorFramework/CommonUtils.h"
+#include "MxBase/E2eInfer/TensorOperation/TensorWarping.h"
+#include "MxBase/MxBase.h"
+#include "ResourceManager/DvppPool/DvppPool.h"
+#include "ResourceManager/HAL/AclApi.h"
+#include "acl/dvpp/hi_dvpp.h"
 
-namespace {
-    using namespace MxBase;
-    constexpr size_t ROTATE_DATA_LEN = 6;
-    constexpr size_t WARP_PERSPECTIVE_DATA_LEN = 1024;
-    constexpr size_t ROTATE_DATA_LEN2 = 921600;
-    constexpr size_t ROTATE_DATA_LEN3 = 307200;
-    const std::vector<uint32_t> SHAPE1 = {0x1};
-    const std::vector<uint32_t> SHAPE2 = {0x64, 0x64};
-    const std::vector<uint32_t> SHAPE3 = {0x1, 0x2, 0x3};
-    const std::vector<uint32_t> SHAPE3_DIFFC = {0x1, 0x2, 0x4};
-    const std::vector<uint32_t> SHAPE3_FOUR_CHANNEL = {0x100, 0x200, 0x4};
-    const std::vector<uint32_t> SHAPE4 = {0x1, 0x2, 0x3, 0x1};
-    const std::vector<uint32_t> SHAPE5 = {0x1, 0x2, 0x3, 0x1, 0x1};
-    const std::vector<uint32_t> SHAPE6 = {0x512, 0x200, 0x3};
-    const std::vector<uint32_t> SHAPE_SINGLE = {0x1, 0x2, 0x1};
-    const std::vector<std::vector<float>> DETERMINANT_ZERO_MATRIX = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
-    const std::vector<std::vector<float>> CHANGE_NOTHING_MATRIX = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-    uint8_t g_data1[ROTATE_DATA_LEN] = {0};
-    uint8_t g_data2[ROTATE_DATA_LEN] = {0};
-    uint8_t g_data3[ROTATE_DATA_LEN] = {0};
-    uint8_t g_data4[ROTATE_DATA_LEN2] = {0};
-    uint8_t g_data5[ROTATE_DATA_LEN3] = {0};
-    constexpr int IMAGE_SIZE = 389;
-    constexpr int IMAGE_SIZE_ALIGN = 400;
-    constexpr int IMAGE_RECT_ONE = 16;
-    constexpr int IMAGE_RECT_TWO = 32;
-    constexpr int IMAGE_SHAPE = 640;
-    constexpr int CHANNEL = 3;
-    constexpr int GRAY_CHANNEL = 1;
-    constexpr int RGBA_CHANNEL = 4;
-    constexpr int IMAGE_INVLID_WIDTH = 15;
-    constexpr int IMAGE_INVLID_HEIGHT = 15;
-    constexpr int IMAGE_WIDTH = 480;
-    constexpr int IMAGE_HEIGHT = 640;
-    constexpr int DATA_LEN = 307200;
-    constexpr int CONST_0 = 0;
-    constexpr int CONST_6 = 6;
-    constexpr int CONST_32 = 32;
-    constexpr int CONST_64 = 64;
-    constexpr int CONST_128 = 128;
-    constexpr int CONST_3000 = 3000;
-    class TensorWarpingTest : public testing::Test {
-    public:
-        void TearDown() override
-        {
-            // clear mock
-            GlobalMockObject::verify();
-            LogDebug << "TearDown()";
-        }
-    };
-
-    template<typename T>
-    bool EXPECT_EQ_VECTOR(std::vector<T> t1, std::vector<T> t2)
+namespace
+{
+using namespace MxBase;
+constexpr size_t ROTATE_DATA_LEN = 6;
+constexpr size_t WARP_PERSPECTIVE_DATA_LEN = 1024;
+constexpr size_t ROTATE_DATA_LEN2 = 921600;
+constexpr size_t ROTATE_DATA_LEN3 = 307200;
+const std::vector<uint32_t> SHAPE1 = {0x1};
+const std::vector<uint32_t> SHAPE2 = {0x64, 0x64};
+const std::vector<uint32_t> SHAPE3 = {0x1, 0x2, 0x3};
+const std::vector<uint32_t> SHAPE3_DIFFC = {0x1, 0x2, 0x4};
+const std::vector<uint32_t> SHAPE3_FOUR_CHANNEL = {0x100, 0x200, 0x4};
+const std::vector<uint32_t> SHAPE4 = {0x1, 0x2, 0x3, 0x1};
+const std::vector<uint32_t> SHAPE5 = {0x1, 0x2, 0x3, 0x1, 0x1};
+const std::vector<uint32_t> SHAPE6 = {0x512, 0x200, 0x3};
+// {128, 1300}: tile is 128x192, real tile num 1x7=7 < BLOCK_NUM(8), perCoreLoops underflows before the fix
+const std::vector<uint32_t> SHAPE_ROTATE_TILE_NUM_LT_BLOCK_NUM = {128, 1300, 3};
+const std::vector<uint32_t> SHAPE_SINGLE = {0x1, 0x2, 0x1};
+const std::vector<std::vector<float>> DETERMINANT_ZERO_MATRIX = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
+const std::vector<std::vector<float>> CHANGE_NOTHING_MATRIX = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+uint8_t g_data1[ROTATE_DATA_LEN] = {0};
+uint8_t g_data2[ROTATE_DATA_LEN] = {0};
+uint8_t g_data3[ROTATE_DATA_LEN] = {0};
+uint8_t g_data4[ROTATE_DATA_LEN2] = {0};
+uint8_t g_data5[ROTATE_DATA_LEN3] = {0};
+constexpr int IMAGE_SIZE = 389;
+constexpr int IMAGE_SIZE_ALIGN = 400;
+constexpr int IMAGE_RECT_ONE = 16;
+constexpr int IMAGE_RECT_TWO = 32;
+constexpr int IMAGE_SHAPE = 640;
+constexpr int CHANNEL = 3;
+constexpr int GRAY_CHANNEL = 1;
+constexpr int RGBA_CHANNEL = 4;
+constexpr int IMAGE_INVLID_WIDTH = 15;
+constexpr int IMAGE_INVLID_HEIGHT = 15;
+constexpr int IMAGE_WIDTH = 480;
+constexpr int IMAGE_HEIGHT = 640;
+constexpr int DATA_LEN = 307200;
+constexpr int CONST_0 = 0;
+constexpr int CONST_6 = 6;
+constexpr int CONST_32 = 32;
+constexpr int CONST_64 = 64;
+constexpr int CONST_128 = 128;
+constexpr int CONST_3000 = 3000;
+class TensorWarpingTest : public testing::Test
+{
+   public:
+    void TearDown() override
     {
-        return t1 == t2;
+        // clear mock
+        GlobalMockObject::verify();
+        LogDebug << "TearDown()";
     }
+};
+
+template <typename T>
+bool EXPECT_EQ_VECTOR(std::vector<T> t1, std::vector<T> t2)
+{
+    return t1 == t2;
+}
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Fail_When_Src_Is_Empty)
 {
@@ -578,7 +584,8 @@ TEST_F(TensorWarpingTest, Test_CropResize_With_Batch_Should_Return_Fail_When_Cro
     std::vector<Rect> cropRecVec;
     std::vector<Size> sizeVec;
     const uint32_t vecSize = 257;
-    for (uint32_t i = 0; i < vecSize; i++) {
+    for (uint32_t i = 0; i < vecSize; i++)
+    {
         Rect rec(CONST_0, CONST_0, CONST_32, CONST_32);
         Size size(CONST_32, CONST_32);
         cropRecVec.push_back(rec);
@@ -708,7 +715,8 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Fail_When_Use_UserStream
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsWithMargin_And_NonkeepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -729,7 +737,8 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsWithM
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsMemoryReusable)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -749,7 +758,8 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsMemor
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsNonMemoryReusable_And_keepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -763,14 +773,15 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsNonMe
         std::vector<Size> sizeVec{size1};
         APP_ERROR ret = CropResize(src, cropRecVec, sizeVec, dst, Interpolation::HUAWEI_HIGH_ORDER_FILTER, true);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}),
+                  true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsNonMemoryReusable_And_NonkeepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -790,7 +801,8 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_IsNonMe
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Use_DefaultStream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -801,14 +813,15 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Use_Default
         std::vector<Size> sizeVec{size1};
         APP_ERROR ret = CropResize(src, cropRecVec, sizeVec, dst, Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}),
+                  true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Use_UserStream_WithThread)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -822,14 +835,15 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Use_UserStr
         APP_ERROR ret = CropResize(src, cropRecVec, sizeVec, dst, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}),
+                  true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Success_When_Dst_Is_Empty_Vector)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1205,7 +1219,8 @@ TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Fail_When_Use_UserStream_WithN
 
 TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsWithMargin_And_NonkeepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1221,7 +1236,8 @@ TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsWithMargin_
 
 TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsMemoryReusable)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1236,7 +1252,8 @@ TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsMemoryReusa
 
 TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsNonMemoryReusable_And_keepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1246,14 +1263,14 @@ TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsNonMemoryRe
         Tensor::TensorMalloc(dst);
         APP_ERROR ret = Crop(src, Rect(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE), dst, true);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}), true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsNonMemoryReusable_And_NonkeepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1263,28 +1280,28 @@ TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Dst_IsNonMemoryRe
         Tensor::TensorMalloc(dst);
         APP_ERROR ret = Crop(src, Rect(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE), dst, false);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Use_DefaultStream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
         APP_ERROR ret = Crop(src, Rect(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE), dst, false);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Use_UserStream_WithThread)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         AscendStream stream;
         stream.CreateAscendStream();
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
@@ -1294,14 +1311,14 @@ TEST_F(TensorWarpingTest, Test_Crop_Should_Return_Success_When_Use_UserStream_Wi
         APP_ERROR ret = Crop(src, Rect(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE), dst, false, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Success_When_Dst_Is_Empty_Vector)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1310,10 +1327,10 @@ TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Success_When_Dst_Is
         Rect rec2(CONST_0, CONST_0, IMAGE_SIZE_ALIGN, IMAGE_SIZE_ALIGN);
         APP_ERROR ret = Crop(src, std::vector<Rect>{rec1, rec2}, dst, false);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[1].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE_ALIGN, IMAGE_SIZE_ALIGN, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
+        EXPECT_EQ(
+            EXPECT_EQ_VECTOR(dst[1].GetShape(), std::vector<uint32_t>{IMAGE_SIZE_ALIGN, IMAGE_SIZE_ALIGN, CHANNEL}),
+            true);
     }
 }
 
@@ -1341,7 +1358,8 @@ TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Fail_When_CropRectV
     Tensor::TensorMalloc(src);
     std::vector<Rect> rectVec;
     const uint32_t rectVecSize = 257;
-    for (uint32_t i = 0; i < rectVecSize; i++) {
+    for (uint32_t i = 0; i < rectVecSize; i++)
+    {
         Rect rec{0, 0, i, i};
         rectVec.push_back(rec);
     }
@@ -1373,7 +1391,8 @@ TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Fail_When_DstVec_Si
 
 TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Success_When_Use_DefaultStream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1381,14 +1400,15 @@ TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Success_When_Use_De
         Rect rec1(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE);
         APP_ERROR ret = Crop(src, std::vector<Rect>{rec1}, dst, true);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE_ALIGN, CHANNEL}),
+                  true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Success_When_Use_UserStream_WithThread)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         AscendStream stream;
         stream.CreateAscendStream();
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
@@ -1399,11 +1419,9 @@ TEST_F(TensorWarpingTest, Test_Crop_With_Batch_Should_Return_Success_When_Use_Us
         APP_ERROR ret = Crop(src, std::vector<Rect>{rec1}, dst, false, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(),
-            std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst[0].GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
 }
-
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_Is_Empty)
 {
@@ -1740,7 +1758,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_ShapeSize_Exce
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_RGBA_And_Using_Bilinear)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, RGBA_CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1783,7 +1802,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_RGB_Set_
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_RGBA_And_Using_NearestNeighbor)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, RGBA_CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1795,18 +1815,18 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_RGBA_And
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_DeviceId_Is_Different_With_Stream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
         AscendStream stream(1);
         stream.CreateAscendStream();
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
-        ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                     Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
+        ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
     }
@@ -1814,7 +1834,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_DeviceId_Is_Di
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Dst_DeviceId_Is_Different_With_Stream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 1);
         Tensor::TensorMalloc(src);
@@ -1823,11 +1844,10 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Dst_DeviceId_Is_Di
         Tensor::TensorMalloc(dst);
         AscendStream stream(1);
         stream.CreateAscendStream();
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
-        ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                     Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
+        ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
     }
@@ -1835,66 +1855,64 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Dst_DeviceId_Is_Di
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Use_UserStream_WithNoThread)
 {
-    if (DeviceManager::IsAtlas800IA2()) {
+    if (DeviceManager::IsAtlas800IA2())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
         AscendStream stream(0);
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
         EXPECT_EQ(ret, APP_ERR_ACL_FAILURE);
-        ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                     Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
+        ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
         EXPECT_EQ(ret, APP_ERR_ACL_FAILURE);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Dst_IsWithMargin_And_NonkeepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         std::vector<uint32_t> dstShape = {IMAGE_SIZE, IMAGE_SIZE, CHANNEL};
         Tensor dst(dstShape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(dst);
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, false);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, false);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}),
-                  true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Dst_IsMemoryReusable)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         std::vector<uint32_t> dstShape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
         Tensor dst(dstShape, TensorDType::UINT8, 0, true);
         Tensor::TensorMalloc(dst);
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
-        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL}),
-                  true);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL}), true);
     }
 }
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Dst_IsNonMemoryReusable_And_keepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         std::vector<uint32_t> dstShape = {IMAGE_SIZE, IMAGE_SIZE, CHANNEL};
         Tensor dst(dstShape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(dst);
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
@@ -1902,15 +1920,15 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Dst_IsNonMemory
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Dst_IsNonMemoryReusable_And_NonkeepMargin)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         std::vector<uint32_t> dstShape = {IMAGE_SIZE, IMAGE_SIZE, CHANNEL};
         Tensor dst(dstShape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(dst);
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, false);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, false);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
@@ -1918,13 +1936,13 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Dst_IsNonMemory
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Use_DefaultStream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
@@ -1932,7 +1950,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Use_DefaultStre
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Use_UserStream_WithThread)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -1940,8 +1959,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Use_UserStream_
 
         AscendStream stream(0);
         stream.CreateAscendStream();
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
@@ -1950,7 +1969,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Use_UserStream_
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_TensorDtype_Is_Float16)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::FLOAT16, 0);
         Tensor::TensorMalloc(src);
@@ -1958,8 +1978,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_TensorDtype_Is_
 
         AscendStream stream(0);
         stream.CreateAscendStream();
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream);
         stream.DestroyAscendStream();
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
@@ -1968,13 +1988,13 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_TensorDtype_Is_
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_Gray)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, GRAY_CHANNEL};
         Tensor src(shape, TensorDType::FLOAT16, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, GRAY_CHANNEL}), true);
     }
@@ -1982,19 +2002,18 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_Gray)
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_With_Roi)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(g_data4, shape, TensorDType::FLOAT16, 0);
         Rect rect(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE);
         src = Tensor(src, rect);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
-        ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                     Interpolation::BILINEAR_SIMILAR_OPENCV, true);
+        ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, CHANNEL}), true);
     }
@@ -2002,19 +2021,18 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_With_Roi
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_With_Roi_GRAY)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, GRAY_CHANNEL};
         Tensor src(g_data5, shape, TensorDType::FLOAT16, 0);
         Rect rect(CONST_0, CONST_0, IMAGE_SIZE, IMAGE_SIZE);
         src = Tensor(src, rect);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, GRAY_CHANNEL}), true);
-        ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                     Interpolation::BILINEAR_SIMILAR_OPENCV, true);
+        ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_OK);
         EXPECT_EQ(EXPECT_EQ_VECTOR(dst.GetShape(), std::vector<uint32_t>{IMAGE_SIZE, IMAGE_SIZE, GRAY_CHANNEL}), true);
     }
@@ -2022,18 +2040,17 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_With_Roi
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Failed_When_Src_Is_With_Invalid_Roi)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(g_data4, shape, TensorDType::FLOAT16, 0);
         Rect rect(CONST_0, CONST_0, CONST_6, CONST_6);
         src = Tensor(src, rect);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                               Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
+        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::NEAREST_NEIGHBOR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
-        ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE),
-                     Interpolation::BILINEAR_SIMILAR_OPENCV, true);
+        ret = Resize(src, dst, Size(IMAGE_SIZE, IMAGE_SIZE), Interpolation::BILINEAR_SIMILAR_OPENCV, true);
         EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
     }
 }
@@ -2041,7 +2058,7 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Failed_When_Src_Is_With_Inva
 TEST_F(TensorWarpingTest, TestResizePaste)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2064,14 +2081,16 @@ TEST_F(TensorWarpingTest, TestResizePaste)
 
     Tensor outputTensor;
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
 
     AscendStream stream(0);
     stream.CreateAscendStream();
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false, stream);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
     stream.Synchronize();
@@ -2081,7 +2100,7 @@ TEST_F(TensorWarpingTest, TestResizePaste)
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_Sync)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2104,7 +2123,8 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_S
 
     Tensor outputTensor;
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
 }
@@ -2112,7 +2132,7 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_S
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_Async)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2137,7 +2157,8 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_A
     AscendStream stream(0);
     stream.CreateAscendStream();
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false, stream);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
     stream.Synchronize();
@@ -2147,7 +2168,7 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_A
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_And_Output_Is_Not_Null)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2170,14 +2191,16 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_A
 
     Tensor outputTensor;
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
 
     AscendStream stream(0);
     stream.CreateAscendStream();
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false, stream);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
     stream.Synchronize();
@@ -2187,7 +2210,7 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Fail_When_Resize_Ratio_Wrong_A
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_Sync)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2210,7 +2233,8 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_Sync)
 
     Tensor outputTensor;
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
 }
@@ -2218,7 +2242,7 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_Sync)
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_When_Output_is_Not_None)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2241,14 +2265,16 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_When_Output_is_Not_Non
 
     Tensor outputTensor;
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
 
     AscendStream stream(0);
     stream.CreateAscendStream();
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false, stream);
-    if (!DeviceManager::IsAscend310P()) {
+    if (!DeviceManager::IsAscend310P())
+    {
         EXPECT_NE(ret, APP_ERR_OK);
     }
     stream.Synchronize();
@@ -2258,7 +2284,7 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_When_Output_is_Not_Non
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_Async)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -2281,15 +2307,17 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Success_Async)
 
     Tensor outputTensor;
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false);
-    if (!DeviceManager::IsAscend310P()) {
-    EXPECT_NE(ret, APP_ERR_OK);
+    if (!DeviceManager::IsAscend310P())
+    {
+        EXPECT_NE(ret, APP_ERR_OK);
     }
 
     AscendStream stream(0);
     stream.CreateAscendStream();
     ret = ResizePaste(tensor, inputPics, pasteRects, outputTensor, false, stream);
-    if (!DeviceManager::IsAscend310P()) {
-    EXPECT_NE(ret, APP_ERR_OK);
+    if (!DeviceManager::IsAscend310P())
+    {
+        EXPECT_NE(ret, APP_ERR_OK);
     }
     stream.Synchronize();
     stream.DestroyAscendStream();
@@ -2371,10 +2399,10 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Src_DeviceId_Is_Di
     stream.DestroyAscendStream();
 }
 
-TEST_F(TensorWarpingTest,
-    Test_Rotate_Should_Return_Fail_When_Dst_DeviceId_Is_Different_With_Stream)
+TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Dst_DeviceId_Is_Different_With_Stream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE3, TensorDType::UINT8);
         tensor1.ToDevice(1);
         Tensor tensor2(&g_data1, SHAPE3, TensorDType::UINT8);
@@ -2387,9 +2415,34 @@ TEST_F(TensorWarpingTest,
     }
 }
 
+TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Tile_Num_Less_Than_Block_Num)
+{
+    if (DeviceManager::IsAscend310P())
+    {
+        Tensor tensor1(SHAPE_ROTATE_TILE_NUM_LT_BLOCK_NUM, TensorDType::UINT8);
+        Tensor::TensorMalloc(tensor1);
+        tensor1.ToDevice(0);
+        Tensor tensor2;
+        APP_ERROR ret = Rotate(tensor1, tensor2, MxBase::RotateAngle::ROTATE_90);
+        EXPECT_EQ(ret, APP_ERR_OK);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(tensor2.GetShape(), std::vector<uint32_t>{1300, 128, 3}), true);
+
+        Tensor tensor3;
+        ret = Rotate(tensor1, tensor3, MxBase::RotateAngle::ROTATE_180);
+        EXPECT_EQ(ret, APP_ERR_OK);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(tensor3.GetShape(), std::vector<uint32_t>{128, 1300, 3}), true);
+
+        Tensor tensor4;
+        ret = Rotate(tensor1, tensor4, MxBase::RotateAngle::ROTATE_270);
+        EXPECT_EQ(ret, APP_ERR_OK);
+        EXPECT_EQ(EXPECT_EQ_VECTOR(tensor4.GetShape(), std::vector<uint32_t>{1300, 128, 3}), true);
+    }
+}
+
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE3, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -2401,9 +2454,10 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90)
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Reverse_aclCreateIntArray_Fail)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         MOCKER_CPP(&Transpose).stubs().will(returnValue(0));
-        aclIntArray *axisArray = nullptr;
+        aclIntArray* axisArray = nullptr;
         MOCKER_CPP(AclApi::aclCreateIntArray).stubs().will(returnValue(axisArray));
         Tensor tensor1(&g_data1, SHAPE3, TensorDType::UINT8);
         tensor1.ToDevice(0);
@@ -2415,7 +2469,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Reverse_aclCreateI
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Reverse_aclnnFlipGetWorkspaceSize_Fail)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         MOCKER_CPP(&Transpose).stubs().will(returnValue(0));
         MOCKER_CPP(AclApi::aclnnFlipGetWorkspaceSize).stubs().will(returnValue(1));
         Tensor tensor1(&g_data1, SHAPE3, TensorDType::UINT8);
@@ -2441,7 +2496,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90_Mock_
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_180)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE3, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -2453,7 +2509,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_180)
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_270)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE3, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -2468,7 +2525,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_270)
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_Float32)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3, TensorDType::FLOAT32, 0);
         Tensor::TensorMalloc(tensor1);
         Tensor tensor2;
@@ -2483,7 +2541,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_Float16)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3, TensorDType::FLOAT16, 0);
         Tensor::TensorMalloc(tensor1);
         Tensor tensor2;
@@ -2498,7 +2557,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90_Four_Channel)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3_FOUR_CHANNEL, TensorDType::UINT8);
         Tensor::TensorMalloc(tensor1);
         tensor1.ToDevice(0);
@@ -2511,7 +2571,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90_Four_
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_180_Four_Channel)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3_FOUR_CHANNEL, TensorDType::UINT8);
         Tensor::TensorMalloc(tensor1);
         tensor1.ToDevice(0);
@@ -2524,7 +2585,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_180_Four
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_270_Four_Channel)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3_FOUR_CHANNEL, TensorDType::UINT8);
         Tensor::TensorMalloc(tensor1);
         tensor1.ToDevice(0);
@@ -2540,7 +2602,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_270_Four
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_Float32_Four_Channel)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3_FOUR_CHANNEL, TensorDType::FLOAT32, 0);
         Tensor::TensorMalloc(tensor1);
         Tensor tensor2;
@@ -2555,7 +2618,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_TensorDType_Is_Float16_Four_Channel)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(SHAPE3_FOUR_CHANNEL, TensorDType::FLOAT16, 0);
         Tensor::TensorMalloc(tensor1);
         Tensor tensor2;
@@ -2626,11 +2690,10 @@ TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Failed_When_Mat_Det
     Tensor src(&g_data5, {1, IMAGE_HEIGHT, IMAGE_WIDTH, 1}, TensorDType::UINT8, 0);
     src.ToDevice(0);
     Tensor dst;
-    APP_ERROR ret = WarpPerspective(src, dst, DETERMINANT_ZERO_MATRIX,
-                                    (MxBase::PaddingMode) 0, 0, (MxBase::WarpPerspectiveMode) 0);
+    APP_ERROR ret =
+        WarpPerspective(src, dst, DETERMINANT_ZERO_MATRIX, (MxBase::PaddingMode)0, 0, (MxBase::WarpPerspectiveMode)0);
     EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
 }
-
 
 TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Success_When_Mat_Determinant_Is_Not_Zero)
 {
@@ -2639,8 +2702,8 @@ TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Success_When_Mat_De
     Tensor src(&g_data5, {1, IMAGE_HEIGHT, IMAGE_WIDTH, 1}, TensorDType::UINT8, 0);
     src.ToDevice(0);
     Tensor dst;
-    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX,
-                                    (MxBase::PaddingMode) 0, 0, (MxBase::WarpPerspectiveMode) 0, stream);
+    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX, (MxBase::PaddingMode)0, 0,
+                                    (MxBase::WarpPerspectiveMode)0, stream);
     stream.Synchronize();
     stream.DestroyAscendStream();
     EXPECT_EQ(ret, APP_ERR_OK);
@@ -2655,8 +2718,8 @@ TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Success_When_Src_Is
     src.SetTensorValue(0.2f, true);
     src.ToDevice(0);
     Tensor dst;
-    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX,
-                                    (MxBase::PaddingMode) 0, 0, (MxBase::WarpPerspectiveMode) 0, stream);
+    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX, (MxBase::PaddingMode)0, 0,
+                                    (MxBase::WarpPerspectiveMode)0, stream);
     stream.Synchronize();
     stream.DestroyAscendStream();
     EXPECT_EQ(ret, APP_ERR_OK);
@@ -2671,8 +2734,8 @@ TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Success_When_Src_Is
     src.SetTensorValue(0.2f);
     src.ToDevice(0);
     Tensor dst;
-    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX,
-                                    (MxBase::PaddingMode) 0, 0, (MxBase::WarpPerspectiveMode) 0, stream);
+    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX, (MxBase::PaddingMode)0, 0,
+                                    (MxBase::WarpPerspectiveMode)0, stream);
     stream.Synchronize();
     stream.DestroyAscendStream();
     EXPECT_EQ(ret, APP_ERR_OK);
@@ -2685,8 +2748,8 @@ TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Success_When_Src_Is
     src.SetTensorValue(1.0, false);
     src.ToDevice(0);
     Tensor dst;
-    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX,
-                                    (MxBase::PaddingMode) 0, 0, (MxBase::WarpPerspectiveMode) 0);
+    APP_ERROR ret =
+        WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX, (MxBase::PaddingMode)0, 0, (MxBase::WarpPerspectiveMode)0);
     EXPECT_EQ(ret, APP_ERR_OK);
 }
 
@@ -2697,8 +2760,8 @@ TEST_F(TensorWarpingTest, Test_WarpPerspective_Should_Return_Failed_When_Src_Is_
     src.SetTensorValue(1);
     src.ToDevice(0);
     Tensor dst;
-    APP_ERROR ret = WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX,
-                                    (MxBase::PaddingMode) 0, 0, (MxBase::WarpPerspectiveMode) 0);
+    APP_ERROR ret =
+        WarpPerspective(src, dst, CHANGE_NOTHING_MATRIX, (MxBase::PaddingMode)0, 0, (MxBase::WarpPerspectiveMode)0);
     EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
 }
 
@@ -2724,7 +2787,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Success)
     std::vector<Tensor> dst;
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2741,7 +2804,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Failed_Mock_aclrtLaunchCa
     std::vector<Tensor> dst;
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2760,7 +2823,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Failed_Return_APP_ERR_OK)
     std::vector<Tensor> dst = {src1};
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2780,7 +2843,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Success_Mock_aclrtMemcpy)
     std::vector<Tensor> dst = {src1};
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2805,7 +2868,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Failed_Mock_GetChn)
     std::vector<Tensor> dst = {dst1};
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2832,7 +2895,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Failed_Mock_Himpi_Resize)
     std::vector<Tensor> dst = {dst1};
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2860,7 +2923,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Failed_Mock_Himpi_GetResu
     std::vector<Tensor> dst = {dst1};
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2888,7 +2951,7 @@ TEST_F(TensorWarpingTest, Test_ResizeRgba_CallBackFunc_Failed_Mock_Himpi_GetResu
     std::vector<Tensor> dst = {dst1};
     Size resize;
     ResizeRgbaCallbackParam* resizeCallbackParam =
-            new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeRgbaCallbackParam{srcVec, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeRgbaCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2904,7 +2967,7 @@ TEST_F(TensorWarpingTest, Test_ResizeCallBack_Success)
     Tensor dst;
     Size resize;
     ResizeCallbackParam* resizeCallbackParam =
-            new ResizeCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2921,7 +2984,7 @@ TEST_F(TensorWarpingTest, Test_ResizeCallBack_Fail)
     Tensor dst;
     Size resize;
     ResizeCallbackParam* resizeCallbackParam =
-            new ResizeCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
+        new ResizeCallbackParam{src, dst, resize, Interpolation::NEAREST_NEIGHBOR_OPENCV, true, stream};
     CallBack dvppCallback;
     auto ret = dvppCallback.ResizeCallback(resizeCallbackParam, stream);
     stream.Synchronize();
@@ -2936,8 +2999,7 @@ TEST_F(TensorWarpingTest, Test_RotateCallback_Success)
     Tensor src;
     Tensor dst;
     RotateAngle angle = RotateAngle::ROTATE_90;
-    RotateCallbackParam* rotateCallbackParam =
-            new RotateCallbackParam{src, dst, angle};
+    RotateCallbackParam* rotateCallbackParam = new RotateCallbackParam{src, dst, angle};
     CallBack dvppCallback;
     auto ret = dvppCallback.RotateCallback(rotateCallbackParam, stream);
     stream.Synchronize();
@@ -2953,8 +3015,7 @@ TEST_F(TensorWarpingTest, Test_RotateCallbackFunc_Success)
     Tensor src;
     Tensor dst;
     RotateAngle angle = RotateAngle::ROTATE_90;
-    RotateCallbackParam* rotateCallbackParam =
-            new RotateCallbackParam{src, dst, angle};
+    RotateCallbackParam* rotateCallbackParam = new RotateCallbackParam{src, dst, angle};
     CallBack dvppCallback;
     auto ret = dvppCallback.RotateCallback(rotateCallbackParam, stream);
     stream.Synchronize();
@@ -2964,7 +3025,8 @@ TEST_F(TensorWarpingTest, Test_RotateCallbackFunc_Success)
 
 TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Fail_When_Dst_Is_Invalid)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -2999,7 +3061,8 @@ TEST_F(TensorWarpingTest, Test_CropResize_Should_Return_Fail_When_Dst_Is_Invalid
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_Is_RGBA_And_Using_Bilinear_With_Stream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         MOCKER_CPP(&aclrtLaunchCallback).stubs().will(returnValue(-1));
         AscendStream stream = AscendStream(0, AscendStream::FlagType::FAST_LAUNCH);
         stream.CreateAscendStream();
@@ -3007,8 +3070,8 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_Is_RGBA_And_Us
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV,
-                               true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
         EXPECT_EQ(ret, -1);
         stream.Synchronize();
         stream.DestroyAscendStream();
@@ -3017,15 +3080,16 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Src_Is_RGBA_And_Us
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Success_When_Src_Is_RGBA_And_Using_Bilinear_With_Stream)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         AscendStream stream = AscendStream(0, AscendStream::FlagType::FAST_LAUNCH);
         stream.CreateAscendStream();
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, RGBA_CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
         Tensor dst;
-        APP_ERROR ret = Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV,
-                               true, stream);
+        APP_ERROR ret =
+            Resize(src, dst, Size(IMAGE_SHAPE, IMAGE_SHAPE), Interpolation::BILINEAR_SIMILAR_OPENCV, true, stream);
         EXPECT_EQ(ret, APP_ERR_OK);
         stream.Synchronize();
         stream.DestroyAscendStream();
@@ -3064,7 +3128,7 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Device_Is_800IA2)
 TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Return_Faile_With_InputPics_Items_Is_Invalid)
 {
     ImageProcessor imageProcessor(0);
-    std::vector<uint32_t> shape = { IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL };
+    std::vector<uint32_t> shape = {IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL};
 
     Tensor tensor(shape, TensorDType::UINT8);
     APP_ERROR ret = Tensor::TensorMalloc(tensor);
@@ -3089,7 +3153,7 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Return_Faile_With_InputPics_It
     ret = ResizePaste(tensor, inputPics2, pasteRects, outputTensor, false);
     EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
 
-    Tensor inputPicsTensor6({ IMAGE_SHAPE }, TensorDType::UINT8);
+    Tensor inputPicsTensor6({IMAGE_SHAPE}, TensorDType::UINT8);
     Tensor::TensorMalloc(inputPicsTensor6);
     std::vector<Tensor> inputPics3 = {inputPicsTensor6, inputPicsTensor5};
     ret = ResizePaste(tensor, inputPics3, pasteRects, outputTensor, false);
@@ -3099,9 +3163,9 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Return_Faile_With_InputPics_It
     ret = ResizePaste(tensor, inputPics4, pasteRects, outputTensor, false);
     EXPECT_EQ(ret, APP_ERR_COMM_INVALID_PARAM);
 
-    Tensor inputPicsTensor7({ IMAGE_SHAPE, IMAGE_SHAPE, GRAY_CHANNEL }, TensorDType::UINT8, 0);
+    Tensor inputPicsTensor7({IMAGE_SHAPE, IMAGE_SHAPE, GRAY_CHANNEL}, TensorDType::UINT8, 0);
     Tensor::TensorMalloc(inputPicsTensor7);
-    Tensor inputPicsTensor8({ IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL }, TensorDType::UINT8, 0);
+    Tensor inputPicsTensor8({IMAGE_SHAPE, IMAGE_SHAPE, CHANNEL}, TensorDType::UINT8, 0);
     Tensor::TensorMalloc(inputPicsTensor8);
     std::vector<Tensor> inputPics5 = {inputPicsTensor7, inputPicsTensor8};
     ret = ResizePaste(tensor, inputPics5, pasteRects, outputTensor, false);
@@ -3110,7 +3174,8 @@ TEST_F(TensorWarpingTest, Test_ResizePaste_Should_Return_Faile_With_InputPics_It
 
 TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Dst_Is_Invalid)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         std::vector<uint32_t> shape = {IMAGE_HEIGHT, IMAGE_WIDTH, RGBA_CHANNEL};
         Tensor src(shape, TensorDType::UINT8, 0);
         Tensor::TensorMalloc(src);
@@ -3126,11 +3191,11 @@ TEST_F(TensorWarpingTest, Test_Resize_Should_Return_Fail_When_Dst_Is_Invalid)
     }
 }
 
-
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Transpose_Fail)
 {
     MOCKER_CPP(&Transpose).stubs().will(returnValue(-1));
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE_SINGLE, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -3142,7 +3207,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Tran
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_270_And_Transpose_Fail)
 {
     MOCKER_CPP(&Transpose).stubs().will(returnValue(-1));
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE_SINGLE, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -3154,7 +3220,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_270_And_Tra
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_ConvertTo_Fail)
 {
     MOCKER_CPP(&ConvertTo).stubs().will(returnValue(-1));
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE2, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -3166,7 +3233,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Conv
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Split_Fail)
 {
     MOCKER_CPP(&Split).stubs().will(returnValue(-1));
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE3_FOUR_CHANNEL, TensorDType::UINT8);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -3178,7 +3246,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Spli
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Split_Fail_And_NotConvert)
 {
     MOCKER_CPP(&Split).stubs().will(returnValue(-1));
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE3_FOUR_CHANNEL, TensorDType::FLOAT16);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -3189,7 +3258,8 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Fail_When_Rotate_90_And_Spli
 
 TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90_And_NotConvert)
 {
-    if (DeviceManager::IsAscend310P()) {
+    if (DeviceManager::IsAscend310P())
+    {
         Tensor tensor1(&g_data1, SHAPE2, TensorDType::FLOAT16);
         tensor1.ToDevice(0);
         Tensor tensor2;
@@ -3198,9 +3268,9 @@ TEST_F(TensorWarpingTest, Test_Rotate_Should_Return_Success_When_Rotate_90_And_N
     }
 }
 
-}
+}  // namespace
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     MxInit();
     testing::InitGoogleTest(&argc, argv);
