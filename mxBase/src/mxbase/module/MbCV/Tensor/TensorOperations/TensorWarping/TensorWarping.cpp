@@ -2466,6 +2466,10 @@ APP_ERROR SetRotateOffsetTensor(const Tensor &src, Tensor &offset, RotateAngle a
  
     if ((height < offsetHeight || width < offsetWidth) && offsetNum * BLOCK_NUM <= totalNum) {
         SetRotateOffsetHeightAndWidth(src, offsetHeight, offsetWidth, ubVarNum, perVarNum);
+        // tile adjusted: core count must follow the real tile count, otherwise perCoreLoops in kernel underflows
+        uint32_t widthLoops = (width + offsetWidth - 1) / offsetWidth;
+        uint32_t heightLoops = (height + offsetHeight - 1) / offsetHeight;
+        needBlockNum = std::min(BLOCK_NUM, widthLoops * heightLoops);
     } else if (totalNum <= offsetNum) {
         needBlockNum = SMALL_SHAPE_ROTATE_BLOCK_NUM;
         offsetHeight = height / alignVarNum * alignVarNum;
