@@ -241,7 +241,7 @@ diff -urN FFmpeg-n4.4.1/libavcodec/allcodecs.c FFmpeg-n4.4.1-patch/libavcodec/al
 diff -urN FFmpeg-n4.4.1/libavcodec/ascend_dec.c FFmpeg-n4.4.1-patch/libavcodec/ascend_dec.c
 --- FFmpeg-n4.4.1/libavcodec/ascend_dec.c	1970-01-01 08:00:00.000000000 +0800
 +++ FFmpeg-n4.4.1-patch/libavcodec/ascend_dec.c	2026-01-22 23:35:40.913349900 +0800
-@@ -0,0 +1,886 @@
+@@ -0,0 +1,932 @@
 +/*
 + * Copyright(c) 2020. Huawei Technologies Co.,Ltd. All rights reserved.
 + *
@@ -609,6 +609,35 @@ diff -urN FFmpeg-n4.4.1/libavcodec/ascend_dec.c FFmpeg-n4.4.1-patch/libavcodec/a
 +    return 0;
 +}
 +
++/*
++ * Copy one NV12 plane from the DVPP picture buffer into an AVFrame plane.
++ * The DVPP plane is contiguous (one line = frame->width bytes); the AVFrame
++ * plane may have padding, so the copy has to honour frame->linesize[].
++ */
++static int ascend_copy_plane(AVFrame *frame, int plane, const uint8_t *src,
++                             aclrtMemcpyKind kind)
++{
++    int rows     = plane ? frame->height / 2 : frame->height;
++    int rowBytes = frame->width;
++    int stride   = frame->linesize[plane];
++    size_t bytes = (size_t)rowBytes * rows;
++    int r;
++
++    if (stride > 0 && stride < rowBytes)
++        return AVERROR(EINVAL);
++    if (stride <= 0 || stride == rowBytes) {
++        return aclrtMemcpy(frame->data[plane], bytes, src, bytes, kind) == 0
++               ? 0 : AVERROR_EXTERNAL;
++    }
++    for (r = 0; r < rows; r++) {
++        if (aclrtMemcpy(frame->data[plane] + (size_t)r * stride, rowBytes,
++                        src + (size_t)r * rowBytes, rowBytes, kind) != 0) {
++            return AVERROR_EXTERNAL;
++        }
++    }
++    return 0;
++}
++
 +static int himpi_get_frame(AVCodecContext *avctx, AVFrame *frame)
 +{
 +    ASCENDContext_t *ctx = (ASCENDContext_t*)avctx->priv_data;
@@ -642,6 +671,36 @@ diff -urN FFmpeg-n4.4.1/libavcodec/ascend_dec.c FFmpeg-n4.4.1-patch/libavcodec/a
 +            av_log(avctx, AV_LOG_ERROR, "ff_decode_frame_props failed, ret is %d.\n", ret);
 +            return AVERROR(EINVAL);
 +        }
++    } else if (ctx->resize_width > 0 && ctx->resize_height > 0 &&
++               (avctx->width != ctx->resize_width || avctx->height != ctx->resize_height)) {
++        /*
++         * Host-memory output path.  ff_get_buffer() allocates the frame for
++         * avctx->width/height, i.e. the *coded* size (e.g. 1920x1080), while
++         * the DVPP picture below is resize_width x resize_height (e.g.
++         * 960x540).  Copying the smaller picture into the larger stride
++         * packed two picture lines per buffer line and left the lower half of
++         * the frame at Y=U=V=0, which decodes as pure green.  Allocate the
++         * frame with the real output size instead.
++         */
++        ret = ff_decode_frame_props(avctx, frame);
++        if (ret < 0) {
++            av_log(avctx, AV_LOG_ERROR, "ff_decode_frame_props failed, ret is %d.\n", ret);
++            return AVERROR(EINVAL);
++        }
++        frame->format = avctx->pix_fmt;
++        frame->width  = ctx->resize_width;
++        frame->height = ctx->resize_height;
++        /* Preset the frame to the real output size so ff_get_buffer() builds
++         * the pool for resize_width x resize_height (avctx still describes the
++         * coded size and is left untouched).  ff_get_buffer() may reset the
++         * frame dimensions to the avctx size on return, so assign again. */
++        ret = ff_get_buffer(avctx, frame, 0);
++        frame->width  = ctx->resize_width;
++        frame->height = ctx->resize_height;
++        if (ret < 0) {
++            av_log(avctx, AV_LOG_ERROR, "Decode ff_get_buffer (resize) failed, ret is %d.\n", ret);
++            return AVERROR(EINVAL);
++        }
 +    } else {
 +        ret = ff_get_buffer(avctx, frame, 0);
 +        if (ret < 0) {
@@ -661,31 +720,18 @@ diff -urN FFmpeg-n4.4.1/libavcodec/ascend_dec.c FFmpeg-n4.4.1-patch/libavcodec/a
 +
 +    switch (frame_info.format) {
 +        case HI_PIXEL_FORMAT_YUV_SEMIPLANAR_420:
-+            if (avctx->pix_fmt == AV_PIX_FMT_ASCEND) {
++            {
 +                uint32_t offset = 0;
++                aclrtMemcpyKind mem_kind = (avctx->pix_fmt == AV_PIX_FMT_ASCEND) ?
++                                           ACL_MEMCPY_DEVICE_TO_DEVICE : ACL_MEMCPY_DEVICE_TO_HOST;
 +                for (int i = 0; i < 2; i++) {
-+                    size_t dstBytes = frame->width * frame->height * (i ? 1.0 / 2 : 1);
-+                    ret = aclrtMemcpy(frame->data[i], dstBytes, frame_info.data + offset, dstBytes,
-+                                      ACL_MEMCPY_DEVICE_TO_DEVICE);
++                    ret = ascend_copy_plane(frame, i, frame_info.data + offset, mem_kind);
 +                    if (ret != 0) {
-+                        av_log(avctx, AV_LOG_ERROR, "Mem copy D2D failed, ret is %d.\n", ret);
++                        av_log(avctx, AV_LOG_ERROR, "Mem copy plane %d failed, ret is %d.\n", i, ret);
 +                        hi_mpi_dvpp_free(frame_info.data);
 +                        return ret;
 +                    }
-+                    offset += dstBytes;
-+                }
-+            } else {
-+                uint32_t offset = 0;
-+                for (int i = 0; i < 2; i++) {
-+                    size_t dstBytes = frame->width * frame->height * (i ? 1.0 / 2 : 1);
-+                    ret = aclrtMemcpy(frame->data[i], dstBytes, frame_info.data + offset, dstBytes,
-+                                      ACL_MEMCPY_DEVICE_TO_HOST);
-+                    if (ret != 0) {
-+                        av_log(avctx, AV_LOG_ERROR, "Mem copy D2H failed, ret is %d.\n", ret);
-+                        hi_mpi_dvpp_free(frame_info.data);
-+                        return ret;
-+                    }
-+                    offset += dstBytes;
++                    offset += (uint32_t)(frame->width * frame->height * (i ? 1.0 / 2 : 1));
 +                }
 +            }
 +            ret = hi_mpi_dvpp_free(frame_info.data);
